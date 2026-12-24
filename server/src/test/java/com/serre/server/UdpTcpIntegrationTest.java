@@ -30,7 +30,12 @@ import java.time.LocalDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
-@TestPropertySource(properties = {"serre.udp.port=0", "serre.tcp.port=0"})
+@TestPropertySource(properties = {
+        "serre.udp.port=0",
+        "serre.tcp.port=0",
+        "serre.rmi.registry-port=0",
+        "serre.rmi.object-port=0"
+})
 class UdpTcpIntegrationTest {
 
     @Autowired

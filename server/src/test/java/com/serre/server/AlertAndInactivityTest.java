@@ -25,6 +25,8 @@ import static org.junit.jupiter.api.Assertions.*;
 @TestPropertySource(properties = {
         "serre.udp.port=0",
         "serre.tcp.port=0",
+        "serre.rmi.registry-port=0",
+        "serre.rmi.object-port=0",
         "serre.history.max-size=5",
         "serre.inactivity.timeout-ms=100",
         "serre.inactivity.check-interval-ms=60000"
