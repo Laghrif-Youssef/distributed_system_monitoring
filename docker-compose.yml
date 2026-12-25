@@ -1,0 +1,78 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+      - "${UDP_PORT:-9876}:${UDP_PORT:-9876}/udp"
+      - "${TCP_PORT:-9877}:${TCP_PORT:-9877}"
+      - "${RMI_REGISTRY_PORT:-1099}:${RMI_REGISTRY_PORT:-1099}"
+      - "${RMI_OBJECT_PORT:-1098}:${RMI_OBJECT_PORT:-1098}"
+    env_file:
+      - .env
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+    depends_on:
+      - server
+
+  agent-1:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    ports:
+      - "8091:8091"
+    env_file:
+      - .env
+    environment:
+      SERRE_ID: SERRE_01
+      SERRE_NOM: "Serre Tomates"
+      SERRE_SITE: "Site Nord"
+      SERRE_SURFACE: "450"
+      SERVER_HOST: server
+      AGENT_CONTROL_PORT: "8091"
+      SIMULATION_SCENARIO: NORMAL
+    depends_on:
+      - server
+
+  agent-2:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    ports:
+      - "8092:8092"
+    env_file:
+      - .env
+    environment:
+      SERRE_ID: SERRE_02
+      SERRE_NOM: "Serre Fraises"
+      SERRE_SITE: "Site Sud"
+      SERRE_SURFACE: "320"
+      SERVER_HOST: server
+      AGENT_CONTROL_PORT: "8092"
+      SIMULATION_SCENARIO: CANICULE
+    depends_on:
+      - server
+
+  agent-3:
+    build:
+      context: .
+      dockerfile: agent/Dockerfile
+    ports:
+      - "8093:8093"
+    env_file:
+      - .env
+    environment:
+      SERRE_ID: SERRE_03
+      SERRE_NOM: "Serre Laitues"
+      SERRE_SITE: "Site Est"
+      SERRE_SURFACE: "280"
+      SERVER_HOST: server
+      AGENT_CONTROL_PORT: "8093"
+      SIMULATION_SCENARIO: SECHERESSE
+    depends_on:
+      - server
