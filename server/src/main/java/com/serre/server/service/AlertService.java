@@ -25,10 +25,12 @@ public class AlertService {
     private record AlertKey(String serreId, SensorType capteur, AlertType type) {}
 
     private final AlertRepository alertRepository;
+    private final NotificationService notificationService;
     private final ConcurrentHashMap<AlertKey, Alert> activeAlertsByKey = new ConcurrentHashMap<>();
 
-    public AlertService(AlertRepository alertRepository) {
+    public AlertService(AlertRepository alertRepository, NotificationService notificationService) {
         this.alertRepository = alertRepository;
+        this.notificationService = notificationService;
     }
 
     public Alert triggerAlert(String serreId, SensorType capteur, AlertType type,
@@ -45,6 +47,7 @@ public class AlertService {
                 UUID.randomUUID().toString(), serreId, capteur, type, valeur, seuil, message));
         activeAlertsByKey.put(key, created);
         log.warn("[ALERTE] {} | {} | {} : {}", serreId, type, capteur, message);
+        notificationService.notify("ALERTE_" + type, serreId, message);
         return created;
     }
 
@@ -55,6 +58,7 @@ public class AlertService {
             alert.setStatut(AlertStatus.RESOLUE);
             alert.setDateResolution(LocalDateTime.now());
             log.info("[ALERTE RESOLUE] {} | {} | {}", serreId, type, capteur);
+            notificationService.notify("ALERTE_RESOLUE", serreId, alert.getMessage());
             return Optional.of(alert);
         }
         return Optional.empty();

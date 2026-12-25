@@ -7,6 +7,7 @@ import com.serre.common.model.Ressource;
 import com.serre.server.repository.EquipeRepository;
 import com.serre.server.repository.InterventionRepository;
 import com.serre.server.repository.RessourceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -24,20 +25,32 @@ public class InterventionService {
     private final InterventionRepository interventionRepository;
     private final EquipeRepository equipeRepository;
     private final RessourceRepository ressourceRepository;
+    private final NotificationService notificationService;
     private final ReentrantLock assignmentLock = new ReentrantLock(true);
 
     public InterventionService(InterventionRepository interventionRepository,
                                EquipeRepository equipeRepository,
                                RessourceRepository ressourceRepository) {
+        this(interventionRepository, equipeRepository, ressourceRepository, new NotificationService(null));
+    }
+
+    @Autowired
+    public InterventionService(InterventionRepository interventionRepository,
+                               EquipeRepository equipeRepository,
+                               RessourceRepository ressourceRepository,
+                               NotificationService notificationService) {
         this.interventionRepository = interventionRepository;
         this.equipeRepository = equipeRepository;
         this.ressourceRepository = ressourceRepository;
+        this.notificationService = notificationService;
     }
 
     public Intervention create(String serreId, String titre, String description) {
         Intervention intervention = new Intervention(
                 UUID.randomUUID().toString(), serreId, titre, description);
-        return interventionRepository.save(intervention);
+        Intervention saved = interventionRepository.save(intervention);
+        notificationService.notify("INTERVENTION_CREEE", serreId, "Nouvelle intervention : " + titre);
+        return saved;
     }
 
     public Intervention assign(String interventionId, String equipeId, String ressourceId) {
@@ -72,7 +85,10 @@ public class InterventionService {
             intervention.setRessourceId(cleanRessource);
             intervention.setStatut(InterventionStatus.AFFECTEE);
             intervention.setDateAffectation(LocalDateTime.now());
-            return interventionRepository.save(intervention);
+            Intervention saved = interventionRepository.save(intervention);
+            notificationService.notify("INTERVENTION_AFFECTEE", saved.getSerreId(),
+                    "Intervention affectée à " + equipeId);
+            return saved;
         } finally {
             assignmentLock.unlock();
         }
@@ -106,7 +122,10 @@ public class InterventionService {
             intervention.setStatut(InterventionStatus.CLOTUREE);
             intervention.setCommentaireCloture(commentaire);
             intervention.setDateCloture(LocalDateTime.now());
-            return interventionRepository.save(intervention);
+            Intervention saved = interventionRepository.save(intervention);
+            notificationService.notify("INTERVENTION_CLOTUREE", saved.getSerreId(),
+                    "Intervention clôturée : " + saved.getTitre());
+            return saved;
         } finally {
             assignmentLock.unlock();
         }
