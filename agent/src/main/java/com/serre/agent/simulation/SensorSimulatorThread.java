@@ -87,19 +87,19 @@ public class SensorSimulatorThread extends Thread {
         String scenario = config.getScenario().toUpperCase();
         switch (scenario) {
             case "CANICULE" -> {
-                temp = clamp(temp + 1.5 + random.nextDouble(), 15.0, 42.0);
-                humAir = clamp(humAir - 1.5, 20.0, 90.0);
-                humSol = clamp(humSol - 1.0, 15.0, 85.0);
+                temp = moveTowards(temp, 38.0, 0.25, 1.6, 33.0, 42.0);
+                humAir = moveTowards(humAir, 26.0, 0.25, 3.0, 20.0, 34.0);
+                humSol = moveTowards(humSol, 22.0, 0.25, 2.5, 15.0, 30.0);
             }
             case "SECHERESSE" -> {
-                temp = clamp(temp + 0.5, 18.0, 35.0);
-                humAir = clamp(humAir - 2.0, 18.0, 85.0);
-                humSol = clamp(humSol - 2.5, 10.0, 85.0);
+                temp = moveTowards(temp, 31.0, 0.25, 1.4, 27.0, 35.0);
+                humAir = moveTowards(humAir, 24.0, 0.25, 3.0, 18.0, 32.0);
+                humSol = moveTowards(humSol, 16.0, 0.25, 2.5, 10.0, 24.0);
             }
             default -> {
-                temp = clamp(temp + (random.nextDouble() - 0.5) * 1.2, 18.0, 27.0);
-                humAir = clamp(humAir + (random.nextDouble() - 0.5) * 2.5, 48.0, 72.0);
-                humSol = clamp(humSol + (random.nextDouble() - 0.5) * 2.0, 40.0, 65.0);
+                temp = moveTowards(temp, 22.5, 0.25, 1.4, 18.0, 27.0);
+                humAir = moveTowards(humAir, 60.0, 0.25, 3.0, 48.0, 72.0);
+                humSol = moveTowards(humSol, 52.0, 0.25, 2.5, 40.0, 65.0);
             }
         }
 
@@ -140,6 +140,11 @@ public class SensorSimulatorThread extends Thread {
             event.setMessage(sensor + " revenu à la normale (" + value + ")");
             tcpClient.enqueue(event);
         }
+    }
+
+    private double moveTowards(double current, double target, double step, double jitter, double min, double max) {
+        double delta = (target - current) * step + (random.nextDouble() - 0.5) * jitter;
+        return clamp(current + delta, min, max);
     }
 
     private double clamp(double val, double min, double max) {

@@ -1,0 +1,757 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage[top=2.2cm, bottom=2.2cm, left=2.2cm, right=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{babel,arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\graphicspath{{img/}}
+
+\definecolor{primaryBlue}{RGB}{30,58,138}
+\definecolor{accentTeal}{RGB}{13,148,136}
+\definecolor{codeBg}{RGB}{248,250,252}
+\definecolor{codeBorder}{RGB}{203,213,225}
+\definecolor{warnAmber}{RGB}{180,83,9}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=primaryBlue,
+    urlcolor=accentTeal,
+    citecolor=primaryBlue,
+    pdftitle={Système distribué de surveillance et de gestion intelligente de serres agricoles},
+    pdfauthor={Membre 1, Membre 2, Membre 3, Membre 4}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{gray}{\leftmark}}
+\fancyfoot[L]{\small\textcolor{gray}{Rapport de projet Systèmes Distribués}}
+\fancyfoot[R]{\small\textcolor{gray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\lstset{
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{codeBg},
+    frame=single,
+    rulecolor=\color{codeBorder},
+    breaklines=true,
+    showstringspaces=false,
+    tabsize=2,
+    inputencoding=utf8,
+    extendedchars=true,
+    literate=
+        {é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {ë}{{\"e}}1
+        {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1 {û}{{\^u}}1
+        {ç}{{\c{c}}}1 {ô}{{\^o}}1 {î}{{\^i}}1 {ï}{{\"i}}1
+        {É}{{\'E}}1 {À}{{\`A}}1 {È}{{\`E}}1 {Ê}{{\^E}}1
+        {°}{{\textdegree}}1
+}
+
+\newcommand{\screenshot}[3][0.92\textwidth]{%
+    \begin{figure}[H]
+        \centering
+        \IfFileExists{img/#2}{%
+            \includegraphics[width=#1]{#2}%
+        }{%
+            \fbox{\parbox[c][3.5cm][c]{#1}{\centering\small Capture manquante : \texttt{#2}}}%
+        }%
+        \caption{#3}
+        \label{fig:#2}
+    \end{figure}
+}
+
+\newcommand{\logoBox}[2]{%
+    \IfFileExists{img/#1}{%
+        \includegraphics[width=#2]{#1}%
+    }{%
+        \fbox{\parbox[c][1.5cm][c]{#2}{\centering\scriptsize\texttt{#1}}}%
+    }%
+}
+
+\begin{document}
+
+% ============================================================================
+% PAGE DE GARDE
+% ============================================================================
+\begin{titlepage}
+    \centering
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \logoBox{Logo_INPT.png}{3.2cm}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \logoBox{Logo_ANRT.jpg}{3.0cm}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+        \centering
+        \logoBox{ZLAFA.png}{3.0cm}
+    \end{minipage}
+
+    \vspace{1.2cm}
+    {\large\textsc{Institut National des Postes et Télécommunications}}\\[0.3cm]
+    {\normalsize Programmation des Systèmes Distribués -- Année universitaire 2026--2027}
+
+    \vspace{1.8cm}
+    \rule{\textwidth}{1.2pt}\\[0.5cm]
+    {\Huge\bfseries\color{primaryBlue} Système distribué de surveillance et de gestion intelligente de serres agricoles}\\[0.4cm]
+    \rule{\textwidth}{1.2pt}
+
+    \vspace{1.2cm}
+    {\Large Rapport Technique de Projet}
+
+    \vfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedright
+        \textbf{Réalisé par :}\\
+        Membre 1 (\textit{à compléter})\\
+        Membre 2 (\textit{à compléter})\\
+        Membre 3 (\textit{à compléter})\\
+        Membre 4 (\textit{à compléter})
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft
+        \textbf{Encadré par :}\\
+        [Nom de l'encadrant -- \textit{à compléter}]
+    \end{minipage}
+
+    \vspace{1.5cm}
+    {\small\today}
+\end{titlepage}
+
+\tableofcontents
+\listoffigures
+\newpage
+
+% ============================================================================
+% 1. INTRODUCTION, CONTEXTE ET OBJECTIFS
+% ============================================================================
+\chapter{Introduction, contexte et objectifs}
+
+\section{Contexte du projet}
+La gestion moderne de serres agricoles réparties sur plusieurs sites géographiques nécessite un suivi continu des paramètres environnementaux : la température ambiante, l'humidité de l'air et l'humidité du sol. Une dérive non détectée de ces grandeurs (vague de chaleur, sécheresse, panne de capteur ou perte de connectivité d'un site distant) peut compromettre rapidement les cultures.
+
+Dans le cadre du module \textit{Programmation Systèmes Distribués}, ce projet vise à concevoir et réaliser une plateforme logicielle complète permettant de collecter, centraliser, analyser et administrer ces données à distance. Conformément au cahier des charges, aucun matériel IoT réel n'est requis : chaque serre est simulée par un agent logiciel Java autonome qui génère des mesures et des événements, puis communique avec un serveur central.
+
+\section{Objectifs pédagogiques et fonctionnels}
+Le projet couvre l'ensemble des mécanismes fondamentaux des systèmes distribués en Java :
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Communications réseau bas niveau} : utilisation explicite de sockets UDP (\texttt{DatagramSocket}) pour la télémétrie périodique et de sockets TCP (\texttt{ServerSocket} / \texttt{Socket}) pour les événements critiques et l'identification.
+    \item \textbf{Programmation multi-threadée} : séparation stricte entre la simulation des capteurs et les canaux de communication côté agent, et serveur TCP multi-clients par pool de threads (\texttt{ExecutorService}).
+    \item \textbf{Objets distribués Java RMI} : exposition d'une couche de services distants (\texttt{java.rmi}) avec registre et port d'export fixes, démontrée par un client Java dédié (\texttt{rmi-client-test}).
+    \item \textbf{Gestion de la concurrence} : stockage thread-safe en mémoire (\texttt{ConcurrentHashMap}, \texttt{ConcurrentLinkedDeque}) sans base de données, et protection de l'affectation des interventions par un verrou \texttt{ReentrantLock} unique.
+    \item \textbf{Architecture Web moderne} : exposition d'une API REST sécurisée par rôles (\texttt{ADMINISTRATEUR} / \texttt{TECHNICIEN}), notifications temps réel via WebSocket STOMP, export CSV et interface React + TypeScript.
+\end{itemize}
+
+\section{Choix d'interface retenu}
+Le cahier des charges propose deux options d'interface utilisateur : une application Desktop (Swing/JavaFX + RMI) ou une interface Web (Angular/React/Vue + API REST + WebSocket). Nous avons retenu l'\textbf{Option 2 : Interface Web avec React, TypeScript et Vite}, tout en développant intégralement les services Java RMI et le client de test \texttt{rmi-client-test} comme exigé.
+
+% ============================================================================
+% 2. ARCHITECTURE GLOBALE, MODULES ET TABLEAU DES PORTS
+% ============================================================================
+\chapter{Architecture globale, modules et ports}
+
+\section{Architecture distribuée}
+La plateforme s'articule autour de quatre briques communicantes : les agents de serres, le serveur central Spring Boot, le client de test RMI et l'interface Web React. La Figure~\ref{fig:arch-globale} illustre les flux réseau entre ces composants.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.3cm and 1.8cm,
+        box/.style={draw=primaryBlue, rounded corners, fill=codeBg, minimum width=3.3cm, minimum height=1.2cm, align=center, font=\small},
+        serverbox/.style={draw=primaryBlue, thick, rounded corners, fill=blue!5, minimum width=4.8cm, minimum height=3.8cm, align=center, font=\small},
+        arr/.style={-{Stealth[length=2.5mm]}, thick}
+    ]
+        \node[box] (agent1) {Agent \texttt{SERRE\_01}\\(Simu + UDP + TCP)};
+        \node[box, below=0.4cm of agent1] (agent2) {Agent \texttt{SERRE\_02}\\(Simu + UDP + TCP)};
+        \node[box, below=0.4cm of agent2] (agent3) {Agent \texttt{SERRE\_03}\\(Simu + UDP + TCP)};
+
+        \node[serverbox, right=2.4cm of agent2] (server) {};
+        \node[above=-0.75cm of server.north, font=\small\bfseries\color{primaryBlue}] {Serveur Central (Spring Boot)};
+        \node[draw=accentTeal, fill=white, rounded corners, minimum width=4.2cm, align=center, font=\footnotesize] (net) at ($(server.center)+(0,0.95)$) {\texttt{UdpReceiver} \& \texttt{TcpServer}};
+        \node[draw=primaryBlue, fill=white, rounded corners, minimum width=4.2cm, align=center, font=\footnotesize] (svc) at ($(server.center)+(0,0)$) {Couche Métier Unique (\texttt{service/})\\+ Stockage Mémoire (\texttt{repository/})};
+        \node[draw=accentTeal, fill=white, rounded corners, minimum width=4.2cm, align=center, font=\footnotesize] (exp) at ($(server.center)+(0,-0.95)$) {RMI Registry \& API REST / WS};
+
+        \node[box, right=2.3cm of net] (rmi) {Client Test RMI\\\texttt{rmi-client-test}};
+        \node[box, right=2.3cm of exp] (web) {Frontend React\\(Nginx + TypeScript)};
+
+        \draw[arr, accentTeal] (agent1.east) -- node[above, sloped, font=\scriptsize] {UDP 9876 / TCP 9877} (net.west);
+        \draw[arr, accentTeal] (agent2.east) -- (net.west);
+        \draw[arr, accentTeal] (agent3.east) -- (net.west);
+
+        \draw[arr, primaryBlue, <->] (exp.east) -- node[above, sloped, font=\scriptsize] {RMI 1099/1098} (rmi.west);
+        \draw[arr, primaryBlue, <->] (exp.east) -- node[below, sloped, font=\scriptsize] {HTTP/WS 8080} (web.west);
+    \end{tikzpicture}
+    \caption{Architecture distribuée globale du système de surveillance des serres}
+    \label{fig:arch-globale}
+\end{figure}
+
+Un principe fondamental de cette architecture est l'\textbf{unicité de la couche métier} : les contrôleurs REST et les implémentations RMI délèguent exclusivement aux mêmes services Spring (\texttt{SerreService}, \texttt{AlertService}, \texttt{InterventionService}, \texttt{ThresholdService}, \texttt{StatsService}). Aucune logique métier n'est dupliquée dans les couches d'exposition.
+
+\section{Organisation des modules Maven et Frontend}
+Le projet est structuré en un projet Maven multi-modules Java 21 complété par le dossier \texttt{frontend/} :
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{common} : modèles sérialisables (\texttt{Serre}, \texttt{Mesure}, \texttt{Alert}, \texttt{Intervention}, \texttt{Equipe}, \texttt{Ressource}, \texttt{ThresholdConfig}), DTO (\texttt{TcpEvent}, \texttt{TcpResponse}, \texttt{StatsDto}), utilitaire JSON (\texttt{JsonUtil}) et interfaces \texttt{Remote} RMI.
+    \item \texttt{agent} : simulateur autonome d'une serre avec threads dédiés (\texttt{SensorSimulatorThread}, \texttt{UdpSenderThread}, \texttt{TcpEventClient}) et micro-serveur HTTP de contrôle (\texttt{AgentControlHttpServer}).
+    \item \texttt{server} : serveur central Spring Boot regroupant les packages \texttt{config}, \texttt{repository}, \texttt{service}, \texttt{network.udp}, \texttt{network.tcp}, \texttt{rmi} et \texttt{rest}.
+    \item \texttt{rmi-client-test} : application Java autonome (\texttt{RmiClientTestApp}) démontrant l'appel à tous les services RMI et la détection de conflit concurrent.
+    \item \texttt{frontend} : application React + TypeScript + Vite organisée en \texttt{pages}, \texttt{components}, \texttt{services}, \texttt{hooks} et \texttt{types}.
+\end{itemize}
+
+\screenshot[0.32\textwidth]{structure-projet.png}{Arborescence des modules du projet dans l'espace de travail}
+
+La Figure~\ref{fig:structure-projet.png} montre la séparation nette entre les modules Java (\texttt{common}, \texttt{agent}, \texttt{server}, \texttt{rmi-client-test}) et le module \texttt{frontend}.
+
+\section{Tableau récapitulatif des ports réseau}
+Tous les ports sont configurables via le fichier \texttt{.env} et \texttt{application.properties}. Le Tableau~\ref{tab:ports} recense les ports par défaut utilisés par la plateforme.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}lllp{6.2cm}@{}}
+        \toprule
+        \textbf{Composant} & \textbf{Port} & \textbf{Protocole} & \textbf{Rôle} \\
+        \midrule
+        Serveur (UDP) & \texttt{9876} & UDP & Réception des mesures JSON périodiques des agents \\
+        Serveur (TCP) & \texttt{9877} & TCP & Identification, \textit{heartbeat} et événements critiques \\
+        Serveur (RMI Registry) & \texttt{1099} & TCP (JRMP) & Annuaire des services distants Java RMI \\
+        Serveur (RMI Objets) & \texttt{1098} & TCP (JRMP) & Port fixe d'export des objets \texttt{UnicastRemoteObject} \\
+        Serveur (HTTP/WS) & \texttt{8080} & TCP (HTTP/WS) & API REST sécurisée et endpoint WebSocket \texttt{/ws} \\
+        Frontend (Nginx) & \texttt{3000} & TCP (HTTP) & Interface React (mappée sur le port 80 du conteneur) \\
+        Agents (Contrôle) & \texttt{8091..8093} & TCP (HTTP) & Déclenchement de pannes, coupures et scénarios \\
+        \bottomrule
+    \end{tabular}
+    \caption{Ports réseau utilisés par les différents composants du système}
+    \label{tab:ports}
+\end{table}
+
+% ============================================================================
+% 3. DIAGRAMMES UML
+% ============================================================================
+\chapter{Modélisation UML}
+
+\section{Diagramme de cas d'utilisation}
+Le système fait intervenir trois acteurs principaux : l'\textbf{Agent Serre} (système distant automatisé), le \textbf{Technicien} et l'\textbf{Administrateur}. La Figure~\ref{fig:uml-usecase} synthétise les cas d'utilisation et les restrictions de rôles.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        actor/.style={draw=primaryBlue, rounded corners, fill=blue!8, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\small\bfseries},
+        uc/.style={draw=accentTeal, ellipse, fill=white, minimum width=3.6cm, minimum height=0.72cm, align=center, font=\scriptsize},
+        arr/.style={-{Stealth[length=2mm]}}
+    ]
+        \node[actor] (agent) at (0,3.2) {Agent Serre};
+        \node[actor] (tech) at (0,0.4) {Technicien};
+        \node[actor] (admin) at (0,-2.4) {Administrateur};
+
+        \draw[dashed, gray] (2.7,-3.6) rectangle (11.8,4.3);
+        \node[font=\small\bfseries\color{primaryBlue}] at (7.25,4.0) {Système Central de Gestion des Serres};
+
+        \node[uc] (u1) at (6.0,3.3) {S'identifier par TCP};
+        \node[uc] (u2) at (6.0,2.3) {Envoyer mesures UDP};
+        \node[uc] (u3) at (10.0,2.8) {Signaler panne / seuil TCP};
+
+        \node[uc] (u4) at (6.0,1.0) {Consulter tableau de bord};
+        \node[uc] (u5) at (10.0,1.0) {Exporter historique CSV};
+        \node[uc] (u6) at (6.0,-0.2) {Créer / clôturer intervention};
+        \node[uc] (u7) at (10.0,-0.2) {Résoudre une alerte};
+
+        \node[uc] (u8) at (6.0,-1.8) {Affecter équipe/ressource};
+        \node[uc] (u9) at (10.0,-2.6) {Modifier seuils d'alerte};
+
+        \draw[arr] (agent) -- (u1);
+        \draw[arr] (agent) -- (u2);
+        \draw[arr] (agent) -- (u3);
+
+        \draw[arr] (tech) -- (u4);
+        \draw[arr] (tech) -- (u5);
+        \draw[arr] (tech) -- (u6);
+        \draw[arr] (tech) -- (u7);
+
+        \draw[arr] (admin.north) -- node[left, font=\scriptsize] {\textit{hérite}} (tech.south);
+        \draw[arr] (admin) -- (u8);
+        \draw[arr] (admin) -- (u9);
+    \end{tikzpicture}
+    \caption{Diagramme de cas d'utilisation du système}
+    \label{fig:uml-usecase}
+\end{figure}
+
+\section{Diagramme de classes}
+La Figure~\ref{fig:uml-classes} présente les classes métier du module \texttt{common} ainsi que les principaux services du serveur qui les manipulent.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[
+        cls/.style={draw=primaryBlue, rectangle, fill=white, align=left, font=\scriptsize, inner sep=4pt},
+        rel/.style={-{Stealth[length=2mm]}, thick}
+    ]
+        \node[cls] (serre) at (0,3.2) {
+            \textbf{Serre}\\
+            \hline
+            - id : String\\
+            - nom : String\\
+            - site : String\\
+            - surface : double\\
+            - statut : SerreStatus\\
+            - dernierMessage : LocalDateTime
+        };
+
+        \node[cls] (mesure) at (5.2,3.2) {
+            \textbf{Mesure}\\
+            \hline
+            - serreId : String\\
+            - temperature : double\\
+            - humiditeAir : double\\
+            - humiditeSol : double\\
+            - timestamp : LocalDateTime
+        };
+
+        \node[cls] (alert) at (10.4,3.2) {
+            \textbf{Alert}\\
+            \hline
+            - id : String\\
+            - serreId : String\\
+            - capteur : SensorType\\
+            - type : AlertType\\
+            - statut : AlertStatus\\
+            - valeur / seuil : Double
+        };
+
+        \node[cls] (inter) at (2.2,0) {
+            \textbf{Intervention}\\
+            \hline
+            - id : String\\
+            - serreId : String\\
+            - titre : String\\
+            - statut : InterventionStatus\\
+            - equipeId : String\\
+            - ressourceId : String\\
+            - technicien : String
+        };
+
+        \node[cls] (equipe) at (7.4,0.6) {
+            \textbf{Equipe}\\
+            \hline
+            - id : String\\
+            - nom : String\\
+            - specialite : String
+        };
+
+        \node[cls] (ressource) at (7.4,-1.2) {
+            \textbf{Ressource}\\
+            \hline
+            - id : String\\
+            - nom : String\\
+            - type : String
+        };
+
+        \node[cls] (thresh) at (11.5,-0.3) {
+            \textbf{ThresholdConfig}\\
+            \hline
+            - tempMin / tempMax\\
+            - humiditeAirMin / Max\\
+            - humiditeSolMin / Max
+        };
+
+        \draw[rel] (serre) -- node[above, font=\scriptsize] {1..*} (mesure);
+        \draw[rel] (serre) -- (alert);
+        \draw[rel] (inter) -- (serre);
+        \draw[rel] (inter.east) -- (equipe.west);
+        \draw[rel] (inter.east) -- (ressource.west);
+    \end{tikzpicture}
+    \caption{Diagramme de classes simplifié des modèles du module \texttt{common}}
+    \label{fig:uml-classes}
+\end{figure}
+
+\section{Diagrammes de séquence}
+Quatre scénarios critiques illustrent les interactions distribuées entre les composants.
+
+\subsection{Identification TCP et synchronisation des seuils}
+Au démarrage (et automatiquement après tout redémarrage du serveur), l'agent établit une connexion TCP et s'identifie. Le serveur enregistre la serre et lui retourne la configuration courante des seuils (Figure~\ref{fig:seq-tcp}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Stealth]
+        \node[draw, fill=codeBg] (a) at (0,0) {TcpEventClient (Agent)};
+        \node[draw, fill=codeBg] (s) at (5.5,0) {TcpClientHandler (Serveur)};
+        \node[draw, fill=codeBg] (svc) at (11.0,0) {SerreService};
+
+        \draw[dashed] (0,-0.4) -- (0,-4.2);
+        \draw[dashed] (5.5,-0.4) -- (5.5,-4.2);
+        \draw[dashed] (11.0,-0.4) -- (11.0,-4.2);
+
+        \draw[->] (0,-1.0) -- node[above] {Socket connect(host, 9877)} (5.5,-1.0);
+        \draw[->] (0,-1.6) -- node[above] {JSON \texttt{IDENTIFICATION} (id, nom, site, surface)} (5.5,-1.6);
+        \draw[->] (5.5,-2.2) -- node[above] {\texttt{handleTcpEvent(event)}} (11.0,-2.2);
+        \draw[<-] (5.5,-2.8) -- node[above] {\texttt{TcpResponse("OK", thresholds)}} (11.0,-2.8);
+        \draw[<-] (0,-3.4) -- node[above] {JSON \texttt{TcpResponse} + \texttt{ThresholdConfig}} (5.5,-3.4);
+        \draw[->] (0,-4.0) -- node[right, xshift=4pt] {\textit{Boucle heartbeat (10 s) + reconnexion auto (3 s)}} (0,-4.0);
+    \end{tikzpicture}
+    \caption{Séquence d'identification TCP et de synchronisation des seuils}
+    \label{fig:seq-tcp}
+\end{figure}
+
+\subsection{Mesure UDP avec alerte et dédoublonnage}
+Lorsqu'une mesure UDP dépasse un seuil, le serveur génère une alerte unique (dédoublonnée avec un éventuel événement TCP \texttt{DEPASSEMENT\_SEUIL}) et pousse une notification WebSocket (Figure~\ref{fig:seq-udp}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Stealth]
+        \node[draw, fill=codeBg] (u) at (0,0) {UdpSenderThread};
+        \node[draw, fill=codeBg] (r) at (4.2,0) {UdpReceiver};
+        \node[draw, fill=codeBg] (s) at (8.4,0) {SerreService / AlertService};
+        \node[draw, fill=codeBg] (w) at (12.6,0) {NotificationService};
+
+        \draw[dashed] (0,-0.4) -- (0,-3.8);
+        \draw[dashed] (4.2,-0.4) -- (4.2,-3.8);
+        \draw[dashed] (8.4,-0.4) -- (8.4,-3.8);
+        \draw[dashed] (12.6,-0.4) -- (12.6,-3.8);
+
+        \draw[->] (0,-1.0) -- node[above] {DatagramPacket JSON} (4.2,-1.0);
+        \draw[->] (4.2,-1.6) -- node[above] {\texttt{handleMesure(mesure)}} (8.4,-1.6);
+        \draw[->] (8.4,-2.2) -- node[right] {\textit{Stocke Mesure + vérifie seuils}} (8.4,-2.2);
+        \draw[->] (8.4,-2.8) -- node[above] {\texttt{triggerAlert} (clé unique)} (8.4,-2.8);
+        \draw[->] (8.4,-3.4) -- node[above] {STOMP \texttt{/topic/notifications}} (12.6,-3.4);
+    \end{tikzpicture}
+    \caption{Séquence de traitement d'une mesure UDP avec dépassement de seuil}
+    \label{fig:seq-udp}
+\end{figure}
+
+\subsection{Affectation concurrente d'une intervention par RMI}
+La Figure~\ref{fig:seq-rmi} montre comment \texttt{InterventionService} arbitre deux appels RMI simultanés visant à affecter une équipe déjà occupée ou une même intervention.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Stealth]
+        \node[draw, fill=codeBg] (c1) at (0,0) {Client RMI 1};
+        \node[draw, fill=codeBg] (c2) at (3.2,0) {Client RMI 2};
+        \node[draw, fill=codeBg] (rmi) at (7.0,0) {InterventionRmiServiceImpl};
+        \node[draw, fill=codeBg] (svc) at (11.5,0) {InterventionService};
+
+        \draw[dashed] (0,-0.4) -- (0,-4.4);
+        \draw[dashed] (3.2,-0.4) -- (3.2,-4.4);
+        \draw[dashed] (7.0,-0.4) -- (7.0,-4.4);
+        \draw[dashed] (11.5,-0.4) -- (11.5,-4.4);
+
+        \draw[->] (0,-1.0) -- node[above] {\texttt{assign(id, EQ\_01)}} (7.0,-1.0);
+        \draw[->] (3.2,-1.4) -- node[above] {\texttt{assign(id2, EQ\_01)}} (7.0,-1.4);
+        \draw[->] (7.0,-1.8) -- node[above] {\texttt{assignmentLock.lock()}} (11.5,-1.8);
+        \draw[<-] (0,-2.5) -- node[above] {\texttt{Intervention (AFFECTEE)}} (11.5,-2.5);
+        \draw[->] (7.0,-3.2) -- node[above] {Client 2 acquiert verrou} (11.5,-3.2);
+        \draw[<-] (3.2,-3.9) -- node[above] {\texttt{RemoteException (Équipe occupée)}} (11.5,-3.9);
+    \end{tikzpicture}
+    \caption{Séquence d'affectation concurrente protégée par \texttt{ReentrantLock}}
+    \label{fig:seq-rmi}
+\end{figure}
+
+\subsection{Détection d'un agent inactif}
+Un planificateur vérifie périodiquement la date du dernier message reçu pour chaque serre (Figure~\ref{fig:seq-inact}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >=Stealth]
+        \node[draw, fill=codeBg] (mon) at (0,0) {InactivityMonitorService};
+        \node[draw, fill=codeBg] (repo) at (4.5,0) {SerreRepository};
+        \node[draw, fill=codeBg] (al) at (8.8,0) {AlertService};
+        \node[draw, fill=codeBg] (ws) at (12.8,0) {NotificationService};
+
+        \draw[dashed] (0,-0.4) -- (0,-3.6);
+        \draw[dashed] (4.5,-0.4) -- (4.5,-3.6);
+        \draw[dashed] (8.8,-0.4) -- (8.8,-3.6);
+        \draw[dashed] (12.8,-0.4) -- (12.8,-3.6);
+
+        \draw[->] (0,-1.0) -- node[above] {\texttt{@Scheduled (5 s)}} (4.5,-1.0);
+        \draw[<-] (0,-1.6) -- node[above] {Liste des serres} (4.5,-1.6);
+        \draw[->] (0,-2.2) -- node[above] {Si $\Delta t > 15$ s : \texttt{INACTIVE}} (4.5,-2.2);
+        \draw[->] (0,-2.8) -- node[above] {\texttt{triggerAlert(AGENT\_INACTIF)}} (8.8,-2.8);
+        \draw[->] (8.8,-3.3) -- node[above] {Notification WebSocket} (12.8,-3.3);
+    \end{tikzpicture}
+    \caption{Séquence de détection périodique d'un agent inactif}
+    \label{fig:seq-inact}
+\end{figure}
+
+% ============================================================================
+% 4. COMMUNICATIONS UDP ET TCP
+% ============================================================================
+\chapter{Communications UDP et TCP}
+
+\section{Transmission périodique des mesures par UDP}
+Conformément au cahier des charges, les mesures environnementales sont transmises périodiquement (toutes les 3 secondes par défaut, \texttt{UDP\_INTERVAL\_MS=3000}) via \texttt{java.net.DatagramSocket}. Ce choix correspond au modèle IoT : la perte ponctuelle d'un datagramme est tolérable puisque la mesure suivante arrive peu après, et l'absence de poignée de main limite la surcharge réseau.
+
+Chaque datagramme transporte un objet JSON sérialisé en UTF-8 par \texttt{JsonUtil} :
+\begin{lstlisting}
+{
+  "serreId": "SERRE_01",
+  "temperature": 23.1,
+  "humiditeAir": 57.1,
+  "humiditeSol": 47.9,
+  "timestamp": "2026-12-25T01:00:01.8320164"
+}
+\end{lstlisting}
+
+Côté serveur, \texttt{UdpReceiver} écoute sur le port \texttt{9876} avec un tampon de 4096 octets, désérialise l'objet \texttt{Mesure} et appelle \texttt{SerreService.handleMesure(mesure)}, qui journalise chaque mesure reçue au niveau \texttt{INFO}.
+
+\screenshot[0.95\textwidth]{reception-udp-multi-agents.png}{Logs serveur montrant la réception UDP multi-agents avec évolution des valeurs}
+
+La Figure~\ref{fig:reception-udp-multi-agents.png} met en évidence la réception simultanée des trois agents (\texttt{SERRE\_01}, \texttt{SERRE\_02}, \texttt{SERRE\_03}) avec des mesures variant dynamiquement autour de la cible de chaque scénario.
+
+\section{Canal événementiel fiable par TCP}
+Les événements importants exigent une garantie de livraison et un accusé de réception ; ils empruntent donc une connexion TCP (\texttt{java.net.Socket} côté agent et \texttt{java.net.ServerSocket} côté serveur sur le port \texttt{9877}). Les messages sont échangés au format JSON délimité par un saut de ligne (\texttt{\textbackslash n}).
+
+Les types d'événements définis dans \texttt{TcpEventType} sont :
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{IDENTIFICATION} : envoyé dès la connexion initiale et à chaque reconnexion (contient \texttt{serreId}, \texttt{nom}, \texttt{site}, \texttt{surface}).
+    \item \texttt{DEPASSEMENT\_SEUIL} : signalé par l'agent lors d'une transition hors plage normale.
+    \item \texttt{CAPTEUR\_DEFAILLANT} : émis lors d'une panne capteur simulée.
+    \item \texttt{RETOUR\_NORMAL} : émis lorsqu'un capteur ou une mesure redevient conforme.
+    \item \texttt{EVENEMENT\_CONFIGURE} : événement personnalisé configurable.
+    \item \texttt{HEARTBEAT} : message envoyé toutes les 10 secondes en l'absence d'événement pour maintenir la connexion active et détecter immédiatement un redémarrage du serveur.
+\end{itemize}
+
+Exemple de trame d'identification suivie de la réponse serveur contenant les seuils synchronisés :
+\begin{lstlisting}
+-> {"type":"IDENTIFICATION","serreId":"SERRE_01","nom":"Serre Tomates","site":"Site Nord","surface":450.0,"timestamp":"2026-12-25T00:16:21"}
+<- {"status":"OK","message":"Événement traité","thresholds":{"tempMin":10.0,"tempMax":32.0,"humiditeAirMin":35.0,"humiditeAirMax":85.0,"humiditeSolMin":25.0,"humiditeSolMax":80.0}}
+\end{lstlisting}
+
+\screenshot[0.95\textwidth]{demarrage-agents-tcp.png}{Démarrage d'agents et identification TCP auprès du serveur}
+
+Comme l'illustre la Figure~\ref{fig:demarrage-agents-tcp.png}, chaque agent s'identifie par TCP dès son lancement et affiche la confirmation serveur.
+
+\section{Ré-identification automatique après redémarrage du serveur}
+Comme le stockage du serveur est entièrement en mémoire, un redémarrage du serveur efface l'état des serres connues. Pour garantir la résilience du système, \texttt{TcpEventClient} maintient la connexion TCP et surveille toute exception d'entrée/sortie (\texttt{IOException} ou fin de flux). En cas de coupure, le client ferme la socket, attend 3 secondes (\texttt{RECONNECT\_DELAY\_MS = 3000}), rétablit la connexion et ré-envoie automatiquement \texttt{IDENTIFICATION}, réenregistrant la serre et resynchronisant ses seuils sans intervention humaine.
+
+% ============================================================================
+% 5. JAVA RMI
+% ============================================================================
+\chapter{Services distribués Java RMI}
+
+\section{Interfaces distantes exposées}
+Quatre interfaces \texttt{Remote} sont définies dans \texttt{com.serre.common.rmi} :
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{SerreRmiService} : consultation de la liste des serres (\texttt{getAllSerres}), détail d'une serre (\texttt{getSerre}), historique des mesures (\texttt{getMesureHistory}) et statistiques globales (\texttt{getStats}).
+    \item \texttt{AlertRmiService} : consultation des alertes actives (\texttt{getActiveAlerts}), historique complet (\texttt{getAllAlerts}), filtrage par serre (\texttt{getAlertsBySerre}) et résolution (\texttt{resolveAlert}).
+    \item \texttt{ThresholdRmiService} : lecture (\texttt{getThresholds}) et mise à jour (\texttt{updateThresholds}) des seuils d'alerte.
+    \item \texttt{InterventionRmiService} : gestion complète du cycle de vie des interventions (\texttt{createIntervention}, \texttt{assignIntervention}, \texttt{startIntervention}, \texttt{closeIntervention}) et consultation des équipes et ressources (\texttt{getEquipes}, \texttt{getRessources}).
+\end{itemize}
+
+\section{Configuration réseau et ports fixes}
+Par défaut, Java RMI exporte les objets distants sur des ports TCP éphémères choisis aléatoirement, ce qui bloque les appels à travers un pare-feu ou un conteneur Docker. Dans \texttt{RmiConfig}, nous avons explicitement :
+\begin{enumerate}[leftmargin=1.5em]
+    \item configuré la propriété système \texttt{java.rmi.server.hostname} (via \texttt{RMI\_HOSTNAME}, par défaut \texttt{localhost}) ;
+    \item créé le registre sur un port fixe (\texttt{1099}) via \texttt{LocateRegistry.createRegistry(registryPort)} ;
+    \item exporté chaque implémentation sur un port fixe (\texttt{1098}) via \texttt{UnicastRemoteObject.exportObject(impl, objectPort)}.
+\end{enumerate}
+
+\section{Démonstration par \texttt{rmi-client-test}}
+Le module \texttt{rmi-client-test} contient la classe \texttt{RmiClientTestApp} qui se connecte au registre \texttt{localhost:1099} et enchaîne l'ensemble des appels RMI, y compris une tentative volontaire d'affectation concurrente d'une équipe déjà occupée.
+
+\screenshot[0.95\textwidth]{services-rmi.png}{Exécution de \texttt{rmi-client-test} sur un serveur alimenté par les 3 agents}
+
+La Figure~\ref{fig:services-rmi.png} confirme le bon fonctionnement de tous les services RMI : récupération des 3 serres, des statistiques (\texttt{totalSerres=3, alertesActives=6, mesuresHistorique=500}), des seuils, création de l'intervention, affectation à \texttt{EQ\_03 / RES\_01}, levée de \texttt{RemoteException} sur le conflit d'équipe, puis prise en charge et clôture.
+
+% ============================================================================
+% 6. THREADS ET GESTION DE LA CONCURRENCE
+% ============================================================================
+\chapter{Threads et gestion de la concurrence}
+
+\section{Multi-threading côté agent}
+Chaque agent exécute trois threads applicatifs distincts (en plus du thread léger du serveur HTTP de contrôle) :
+\begin{enumerate}[leftmargin=1.5em]
+    \item \texttt{SensorSimulatorThread} : met à jour les grandeurs simulées toutes les \texttt{SIMULATION\_INTERVAL\_MS} (2 s) à l'aide d'une fonction \texttt{moveTowards} qui fait osciller chaque valeur autour d'une cible propre au scénario (\texttt{NORMAL}, \texttt{CANICULE}, \texttt{SECHERESSE}). Ce thread surveille aussi les transitions de seuils pour ne pas saturer le canal TCP.
+    \item \texttt{UdpSenderThread} : lit la dernière mesure (\texttt{volatile Mesure}) et l'envoie par \texttt{DatagramSocket} toutes les \texttt{UDP\_INTERVAL\_MS} (3 s).
+    \item \texttt{TcpEventClient} : consomme une file bloquante \texttt{LinkedBlockingQueue<TcpEvent>} et envoie les événements (ou un \texttt{HEARTBEAT} toutes les 10 s) sur la socket TCP.
+\end{enumerate}
+
+\section{Multi-threading côté serveur}
+Le serveur repose sur plusieurs flux d'exécution concurrents :
+\begin{itemize}[leftmargin=1.5em]
+    \item un thread dédié \texttt{udp-receiver} dans \texttt{UdpReceiver} ;
+    \item un thread accepteur \texttt{tcp-accept} dans \texttt{TcpServer} qui délègue chaque client connecté à un pool fixe (\texttt{Executors.newFixedThreadPool(10)}) exécutant \texttt{TcpClientHandler} ;
+    \item le thread planificateur Spring (\texttt{@Scheduled}) pour \texttt{InactivityMonitorService} ;
+    \item les threads de requêtes Tomcat (REST/WebSocket) et les threads JRMP de Java RMI.
+\end{itemize}
+
+\section{Stockage en mémoire thread-safe}
+Aucune base de données relationnelle n'est utilisée. Les dépôts (\texttt{repository/}) reposent sur des structures concurrentes sans blocage global :
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{ConcurrentHashMap} pour \texttt{SerreRepository}, \texttt{EquipeRepository}, \texttt{RessourceRepository}, \texttt{InterventionRepository} et l'index des alertes actives ;
+    \item \texttt{ConcurrentLinkedDeque} bornée par \texttt{serre.history.max-size} (500 entrées par défaut) dans \texttt{MesureRepository} et \texttt{AlertRepository} afin d'éviter toute saturation mémoire.
+\end{itemize}
+
+\section{Protection de l'affectation des interventions par \texttt{ReentrantLock}}
+Un verrou par équipe seule ne suffit pas : deux utilisateurs concurrents pourraient tenter d'affecter la \textit{même} intervention à deux équipes différentes simultanément. Dans \texttt{InterventionService}, un unique \texttt{ReentrantLock assignmentLock = new ReentrantLock(true)} (équitable) protège l'intégralité des transitions d'affectation, de prise en charge et de clôture :
+\begin{lstlisting}
+assignmentLock.lock();
+try {
+    // 1. Vérifier que l'intervention existe et est EN_ATTENTE
+    // 2. Vérifier que l'équipe et la ressource existent
+    // 3. Vérifier qu'aucune intervention AFFECTEE ou EN_COURS
+    //    n'utilise déjà cette équipe ou cette ressource
+    // 4. Mettre à jour statut = AFFECTEE et sauvegarder
+} finally {
+    assignmentLock.unlock();
+}
+\end{lstlisting}
+
+% ============================================================================
+% 7. ALERTES, INTERVENTIONS ET PANNES
+% ============================================================================
+\chapter{Alertes, interventions et gestion des pannes}
+
+\section{Détection des seuils et dédoublonnage des alertes}
+Les alertes peuvent provenir à la fois de l'analyse des mesures UDP côté serveur et des événements TCP envoyés par l'agent. Pour éviter toute duplication, \texttt{AlertService} maintient une table \texttt{ConcurrentHashMap<AlertKey, Alert>} indexée par le triplet \texttt{(serreId, capteur, type)}. Si une alerte \texttt{ACTIVE} existe déjà pour cette clé, seule sa valeur et son message sont actualisés. Dès que la mesure revient dans la plage autorisée ou qu'un événement \texttt{RETOUR\_NORMAL} arrive, l'alerte passe au statut \texttt{RESOLUE} avec horodatage de résolution.
+
+\section{Détection d'inactivité et simulation de pannes}
+\texttt{InactivityMonitorService} s'exécute toutes les 5 secondes (\texttt{serre.inactivity.check-interval-ms=5000}) et compare l'horodatage \texttt{dernierMessage} à l'instant courant. Si le délai dépasse \texttt{15000} ms (\texttt{INACTIVITY\_TIMEOUT\_MS}), la serre passe à l'état \texttt{INACTIVE} et une alerte \texttt{AGENT\_INACTIF} est déclenchée puis diffusée via WebSocket. Dès réception d'un nouveau message UDP ou TCP, l'alerte est automatiquement résolue.
+
+Pour faciliter les démonstrations sans modifier le code ni redémarrer les conteneurs, chaque agent embarque \texttt{AgentControlHttpServer} (basé sur \texttt{com.sun.net.httpserver.HttpServer} du JDK) :
+\begin{itemize}[leftmargin=1.5em]
+    \item \texttt{/control/fault?sensor=TEMPERATURE} et \texttt{/control/restore?sensor=TEMPERATURE} : simule une panne de capteur (envoi \texttt{CAPTEUR\_DEFAILLANT} par TCP, valeur \texttt{NaN}) puis restauration ;
+    \item \texttt{/control/disconnect?seconds=30} et \texttt{/control/reconnect} : coupe temporairement les threads UDP et TCP pour provoquer la détection d'inactivité ;
+    \item \texttt{/control/scenario?name=CANICULE} : change dynamiquement le scénario simulé.
+\end{itemize}
+
+% ============================================================================
+% 8. API REST, WEBSOCKET, SÉCURITÉ ET INTERFACE REACT
+% ============================================================================
+\chapter{API REST, WebSocket, sécurité et interface React}
+
+\section{Sécurité et contrôle d'accès par rôles}
+Les utilisateurs et leurs rôles (\texttt{ADMINISTRATEUR} ou \texttt{TECHNICIEN}) sont chargés au démarrage depuis le fichier \texttt{users.properties} par \texttt{UsersConfig}. Les comptes configurés par défaut sont \texttt{admin / admin123} (\texttt{ADMINISTRATEUR}) et \texttt{tech / tech123}, \texttt{tech2 / tech123} (\texttt{TECHNICIEN}).
+
+\texttt{SecurityConfig} configure une authentification HTTP Basic sans état (\texttt{STATELESS}) :
+\begin{itemize}[leftmargin=1.5em]
+    \item tout accès non authentifié à \texttt{/api/**} est rejeté (\texttt{401 Unauthorized}) ;
+    \item \texttt{PUT /api/thresholds} et \texttt{POST /api/interventions/\{id\}/assign} sont réservés au rôle \texttt{ADMINISTRATEUR} (\texttt{403 Forbidden} pour un technicien) ;
+    \item les consultations, exports CSV, créations/prises en charge/clôtures d'interventions et résolutions d'alertes sont ouverts aux deux rôles.
+\end{itemize}
+
+\screenshot[0.95\textwidth]{securite-api-rest.png}{Vérification de la sécurité HTTP Basic : rejet 401 sans identifiants puis accès 200 avec le compte \texttt{admin}}
+
+\screenshot[0.95\textwidth]{api-rest-etat-serres.png}{Consultation de l'état des 3 serres via l'API REST \texttt{/api/serres}}
+
+Les Figures~\ref{fig:securite-api-rest.png} et \ref{fig:api-rest-etat-serres.png} confirment le comportement attendu de la sécurité et la cohérence des données retournées par l'API REST.
+
+\section{Endpoints REST, export CSV et WebSocket}
+Le serveur expose les contrôleurs suivants : \texttt{AuthController} (\texttt{/api/auth/me}), \texttt{SerreController} (\texttt{/api/serres} avec filtrage par \texttt{id}, \texttt{site}, \texttt{statut} et historique \texttt{/mesures}), \texttt{AlertController} (\texttt{/api/alerts}), \texttt{ThresholdController} (\texttt{/api/thresholds}), \texttt{InterventionController} (\texttt{/api/interventions}) et \texttt{StatsExportController} (\texttt{/api/stats}, \texttt{/api/export/mesures}, \texttt{/api/export/alerts}, \texttt{/api/export/interventions}).
+
+En parallèle, \texttt{WebSocketConfig} expose le point d'entrée STOMP \texttt{/ws} et \texttt{NotificationService} diffuse en temps réel les alertes, inactivités et changements d'état d'intervention sur \texttt{/topic/notifications}.
+
+\section{Interface Web React + TypeScript}
+Le frontend (React 18, TypeScript, Vite) est servi par Nginx sur le port \texttt{3000} avec proxy inverse vers \texttt{/api} et \texttt{/ws}. Il propose :
+\begin{itemize}[leftmargin=1.5em]
+    \item la page de connexion (\texttt{LoginPage}) ;
+    \item le tableau de bord (\texttt{DashboardPage}) avec statistiques, recherche/filtres multicritères, badges d'état, actualisation périodique (3 s) et bannière WebSocket (\texttt{AlertBanner}) ;
+    \item la vue détaillée d'une serre (\texttt{SerreDetailPage}) avec les 30 dernières mesures et l'export CSV ;
+    \item la gestion des alertes (\texttt{AlertsPage}), des interventions (\texttt{InterventionsPage}) et des seuils (\texttt{ThresholdsPage}).
+\end{itemize}
+
+\screenshot[0.95\textwidth]{interface-tableau-de-bord.png}{Tableau de bord React connecté en tant qu'administrateur}
+
+La Figure~\ref{fig:interface-tableau-de-bord.png} montre le tableau de bord opérationnel affichant les 3 serres, les compteurs globaux et les dernières mesures reçues en temps réel.
+
+% ============================================================================
+% 9. TESTS ET RÉSULTATS
+% ============================================================================
+\chapter{Tests et résultats}
+
+L'ensemble du code Java est validé par une suite de 11 tests automatisés JUnit 5 et Spring Boot Test exécutés via \texttt{mvn test}, complétés par des tests d'intégration sous Docker. Le Tableau~\ref{tab:tests} résume les résultats observés.
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{@{}llcp{6.0cm}@{}}
+        \toprule
+        \textbf{Classe de test} & \textbf{Module} & \textbf{Tests} & \textbf{Scénarios vérifiés} \\
+        \midrule
+        \texttt{SensorSimulatorTest} & \texttt{agent} & 1/1 & Évolution variable des scénarios \texttt{NORMAL}, \texttt{CANICULE}, \texttt{SECHERESSE} \\
+        \texttt{UdpTcpIntegrationTest} & \texttt{server} & 1/1 & Identification TCP + envoi mesure UDP et mise à jour \texttt{SerreRepository} \\
+        \texttt{AlertAndInactivityTest} & \texttt{server} & 3/3 & Dédoublonnage alertes UDP/TCP, historique borné (5), inactivité et reprise \\
+        \texttt{InterventionConcurrencyTest} & \texttt{server} & 2/2 & Affectations concurrentes (8 threads même intervention, 6 threads même équipe) \\
+        \texttt{RmiIntegrationTest} & \texttt{server} & 1/1 & Appels complets aux 4 services RMI sur registre réel \\
+        \texttt{RestSecurityAndExportTest} & \texttt{server} & 3/3 & Rejet 401 anonyme, 403 technicien, 200 admin, exports CSV \\
+        \midrule
+        \textbf{Total} & \textbf{Multi-modules} & \textbf{11/11} & \textbf{0 échec, 0 erreur (\texttt{BUILD SUCCESS})} \\
+        \bottomrule
+    \end{tabular}
+    \caption{Synthèse des tests automatisés Maven}
+    \label{tab:tests}
+\end{table}
+
+\screenshot[0.95\textwidth]{deploiment.png}{Conteneurs Docker actifs (\texttt{server}, \texttt{frontend}, \texttt{agent-1..3})}
+
+La Figure~\ref{fig:deploiment.png} confirme le déploiement simultané des 5 conteneurs et l'exposition des ports nécessaires.
+
+% ============================================================================
+% 10. DIFFICULTÉS, LIMITES, PERSPECTIVES ET CONCLUSION
+% ============================================================================
+\chapter{Difficultés, limites, perspectives et conclusion}
+
+\section{Difficultés rencontrées et solutions}
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Saturation des scénarios de simulation} : les premiers tests ont montré que les scénarios \texttt{CANICULE} et \texttt{SECHERESSE} se figeaient aux bornes (\texttt{42.0\,°C}). L'introduction d'une dérive stochastique vers une cible (\texttt{moveTowards}) a rétabli une évolution réaliste continue.
+    \item \textbf{Ports RMI derrière Docker} : la fixation du port d'export (\texttt{1098}) en plus du registre (\texttt{1099}) et la configuration de \texttt{java.rmi.server.hostname} ont permis au client \texttt{rmi-client-test} d'invoquer les stubs depuis la machine hôte.
+    \item \textbf{Démarrage et ré-identification} : un redémarrage du serveur réinitialise la mémoire ; le mécanisme de \textit{heartbeat} et de reconnexion TCP automatique ré-identifie chaque agent sous 3 secondes.
+\end{itemize}
+
+\section{Limites et perspectives}
+Le stockage en mémoire garantit la simplicité et la réactivité, mais ne persiste pas les historiques lors d'un arrêt complet. L'authentification HTTP Basic convient au cadre pédagogique mais pourrait être remplacée par des jetons JWT. Enfin, l'ajout de graphiques temporels (courbes de température/humidité) dans l'interface React enrichirait l'analyse visuelle.
+
+\section{Conclusion}
+Ce projet a permis de concevoir et de valider une architecture distribuée complète combinant UDP, TCP, Java RMI, REST, WebSocket et React. Tous les objectifs du cahier des charges — multi-threading, concurrence protégée par \texttt{ReentrantLock}, détection d'inactivité, gestion des pannes et sécurité par rôles — ont été implémentés et vérifiés par des tests unitaires, d'intégration et de déploiement multi-conteneurs.
+
+% ============================================================================
+% ANNEXE : INSTALLATION ET UTILISATION
+% ============================================================================
+\appendix
+\chapter{Installation, utilisation et éléments manquants}
+
+\section{Prérequis et lancement rapide}
+Prérequis : Java 21, Maven 3.9+, et Docker / Docker Compose pour l'exécution conteneurisée de l'ensemble de la pile (serveur, frontend Nginx et 3 agents préconfigurés).
+
+\begin{lstlisting}
+# 1. Lancer tous les tests unitaires et d'intégration Java
+mvn test
+
+# 2. Construire et démarrer serveur + frontend + 3 agents via Docker Compose
+docker compose up --build -d
+
+# 3. Accéder à l'interface Web
+# URL : http://localhost:3000  (admin/admin123 ou tech/tech123)
+
+# 4. Exécuter le client de test RMI depuis l'hôte
+mvn -pl rmi-client-test -am package -DskipTests
+java -jar rmi-client-test/target/rmi-client-test-1.0.0.jar
+
+# 5. Simuler une panne capteur ou une coupure réseau sur SERRE_01
+curl.exe -X POST "http://localhost:8091/control/fault?sensor=TEMPERATURE"
+curl.exe -X POST "http://localhost:8091/control/disconnect?seconds=25"
+
+# 6. Arrêter la plateforme
+docker compose down
+\end{lstlisting}
+
+\section{Captures et informations manquantes}
+Les éléments suivants n'étaient pas présents dans le dépôt lors de la génération de ce rapport et doivent être complétés avant le rendu final :
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{Fichier \texttt{docs/template.tex} absent} : le préambule exact et les informations nominatives de la page de garde (noms des 4 membres et nom de l'encadrant) n'ont pas pu être extraits et sont indiqués comme champs à compléter.
+    \item \textbf{Logos manquants dans \texttt{img/}} : \texttt{Logo\_INPT.png}, \texttt{Logo\_ANRT.jpg} et \texttt{ZLAFA.png} (affichés sous forme de cadres vides tant que les fichiers ne sont pas déposés dans \texttt{img/}).
+    \item \textbf{Captures d'écran optionnelles} : page de connexion, vue détaillée d'une serre, page des alertes, page des interventions, page des seuils, et trace serveur d'une panne capteur / agent inactif.
+\end{itemize}
+
+\end{document}
